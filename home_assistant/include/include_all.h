@@ -7,6 +7,7 @@
 #include <WiFiClientSecure.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
+#include <ArduinoJson.h>
 #include "Init_system.hpp"
 #include "WiFiConnect.hpp"
 #include "MqttCommunication.hpp"

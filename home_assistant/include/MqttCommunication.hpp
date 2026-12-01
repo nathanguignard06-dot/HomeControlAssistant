@@ -39,6 +39,15 @@ class MqttCommunication
          */
         void publish(String json, const char topic[]);
 
+        /**
+         * @brief Publish binary data (audio)
+         *
+         * @param uint8_t* data     : Pointer to binary data
+         * @param size_t dataSize   : Number of bytes to send
+         * @param char topic        : MQTT topic
+         */
+        void publishBinary(const uint8_t* data, size_t dataSize, const char topic[]);
+
     private:
 
         const char* BROKER;

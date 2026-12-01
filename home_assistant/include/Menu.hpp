@@ -22,7 +22,18 @@ enum class MenuEvent
 {
     NONE,
     MODE_SELECTED,
-    ACTION_SELECTED
+    ACTION_SELECTED,
+    VOICE_STARTED,
+    VOICE_STOPPED
+};
+
+enum class MenuAction
+{
+    NONE,
+    BRIGHTNESS_25,
+    BRIGHTNESS_50,
+    BRIGHTNESS_75,
+    BRIGHTNESS_100
 };
 
 class Menu
@@ -38,6 +49,11 @@ class Menu
 
         void showVoiceInstructions();
         void showButtonOptions();
+        void showRecordingStatus(bool recording);
+        bool isVoiceListening();
+
+        MenuAction selectedAction = MenuAction::NONE;
+        MenuAction getSelectedAction();
 
     private:
 
@@ -59,13 +75,15 @@ class Menu
 
         bool lastSelectReading = HIGH;
         bool lastConfirmReading = HIGH;
+        bool confirmButtonState = HIGH;
+        bool voiceListening = false;
 
         unsigned long lastSelectDebounce = 0;
         unsigned long lastConfirmDebounce = 0;
         const unsigned long DEBOUNCE_DELAY = 50;
 
         bool selectPressed();
-        bool confirmPressed();
+        int confirmEvent();
 
         void displayMainMenu();
         void displayVoiceMenu();

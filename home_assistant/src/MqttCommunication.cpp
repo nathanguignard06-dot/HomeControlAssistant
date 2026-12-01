@@ -77,3 +77,10 @@ void MqttCommunication::publish(String json, const char topic[])
     mqttClient.print(json);
     mqttClient.endMessage();
 }
+
+void MqttCommunication::publishBinary(const uint8_t* data, size_t dataSize, const char topic[])
+{
+    mqttClient.beginMessage(topic, static_cast<unsigned long>(dataSize));
+    mqttClient.write(data, dataSize);
+    mqttClient.endMessage();
+}

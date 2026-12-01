@@ -30,6 +30,8 @@ Menu menu(oled, SELECT_BTN_PIN, CONFIRM_BTN_PIN);
 bool applicationStarted = false;
 
 bool microphoneReady    = false;
+int16_t audioBuffer[Microphone::BUFFER_SIZE];
+size_t samplesRead = 0;
 
 bool lastSelectBtnRead  = HIGH;
 bool selectBtnState     = HIGH;
@@ -38,6 +40,7 @@ bool confirmBtnState    = HIGH;
 
 int page                = 0;
 int state               = 0;
+int brightnessValue     = -1;
 
 // Application initializer
 void startApplication()
@@ -55,7 +58,6 @@ void startApplication()
     }
     mqtt.begin();
 
-    initSystem.begin();
     menu.begin();
 
     applicationStarted = true;
@@ -65,6 +67,8 @@ void startApplication()
 
 void setup()
 {
+    initSystem.begin();
+
     oled.begin();
     delay(1000);
 
@@ -99,11 +103,66 @@ void loop()
     }
     if(applicationStarted)
     {
-        MenuEvent event = menu.update();
+        mqtt.poll();
 
-        if(event == MenuEvent::MODE_SELECTED)
+        MenuEvent event = menu.update();
+        if(event == MenuEvent::VOICE_STARTED)
         {
-            Serial.println("[MENU] Mode selected!");
+            Serial.println("[VOICE] Listening started!");
+        }
+        else if(event == MenuEvent::VOICE_STOPPED)
+        {
+            Serial.println("[VOICE] Listening stopped!");
+        }
+        else if(event == MenuEvent::ACTION_SELECTED)
+        {
+            MenuAction action = menu.getSelectedAction();
+            switch(action)
+            {
+                case MenuAction::BRIGHTNESS_25:
+                    Serial.println("Brightness: 25%");
+                    brightnessValue = 25;
+                    break;
+
+                case MenuAction::BRIGHTNESS_50:
+                    Serial.println("Brightness: 50%");
+                    brightnessValue = 50;
+                    break;
+
+                case MenuAction::BRIGHTNESS_75:
+                    Serial.println("Brightness: 75%");
+                    brightnessValue = 75;
+                    break;
+
+                case MenuAction::BRIGHTNESS_100:
+                    Serial.println("Brightness: 100%");
+                    brightnessValue = 100;
+                    break;
+
+                default:
+                    break;
+            }
+
+            if(brightnessValue != -1)
+            {
+                JsonDocument doc;
+
+                doc["brightnessValue"] = brightnessValue;
+
+                String json;
+                serializeJson(doc, json);
+                mqtt.publish(json, MqttTopics::buttonCmd);
+
+                brightnessValue = -1;
+            }
+        }
+
+        if(menu.isVoiceListening() && microphoneReady)
+        {
+            if(microphone.readPCM16(audioBuffer, Microphone::BUFFER_SIZE, samplesRead))
+            {
+                mqtt.publishBinary(reinterpret_cast<const uint8_t*>(audioBuffer), samplesRead * sizeof(int16_t), MqttTopics::voiceCmd);
+            }
         }
     }
 }

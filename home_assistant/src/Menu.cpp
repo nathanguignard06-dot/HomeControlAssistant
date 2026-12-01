@@ -26,7 +26,7 @@ bool Menu::selectPressed()
     return false;
 }
 
-bool Menu::confirmPressed()
+int Menu::confirmEvent()
 {
     bool currentReading = digitalRead(CONFIRM_PIN);
     if(currentReading != lastConfirmReading)
@@ -37,17 +37,17 @@ bool Menu::confirmPressed()
     lastConfirmReading = currentReading;
     if((millis() - lastConfirmDebounce) > DEBOUNCE_DELAY)
     {
-        static bool buttonState = HIGH;
-        if(currentReading != buttonState)
+        if(currentReading != confirmButtonState)
         {
-            buttonState = currentReading;
-            if(buttonState == LOW)
+            confirmButtonState = currentReading;
+            if(confirmButtonState == LOW)
             {
-                return true;
+                return 1;   // Button pressed
             }
+            return -1;      // Button released
         }
     }
-    return false;
+    return 0;               // No change
 }
 
 void Menu::begin()
@@ -70,7 +70,7 @@ MenuEvent Menu::update()
                 displayMainMenu();
             }
 
-            if(confirmPressed())
+            if(confirmEvent() == 1)
             {
                 if(selection == 0)
                 {
@@ -89,29 +89,39 @@ MenuEvent Menu::update()
             break;
 
         case MenuPage::VOICE:
-            if(selectPressed())
             {
-                voiceSelection = (voiceSelection + 1) % 2;
-                displayVoiceMenu();
-            }
+                if(selectPressed())
+                {
+                    voiceSelection = (voiceSelection + 1) % 2;
+                    displayVoiceMenu();
+                }
 
-            if(confirmPressed())
-            {
+                int buttonEvent = confirmEvent();
                 if(voiceSelection == 0)
                 {
-                    // Start voice command
-                    return MenuEvent::ACTION_SELECTED;
+                    if(buttonEvent == 1 && !voiceListening)
+                    {
+                        voiceListening = true;
+                        showRecordingStatus(true);
+                        return MenuEvent::VOICE_STARTED;
+                    }
+
+                    if(buttonEvent == -1 && voiceListening)
+                    {
+                        voiceListening = false;
+                        showRecordingStatus(false);
+                        return MenuEvent::VOICE_STOPPED;
+                    }
                 }
-                else
+                else if(buttonEvent == 1)
                 {
-                    // Return to main menu
                     currentPage = MenuPage::MAIN;
                     selectedMode = MenuMode::NONE;
                     selection = 0;
                     displayMainMenu();
                 }
+                break;
             }
-            break;
 
         case MenuPage::BUTTON:
             if(selectPressed())
@@ -135,7 +145,7 @@ MenuEvent Menu::update()
                 displayButtonMenu();
             }
 
-            if(confirmPressed())
+            if(confirmEvent() == 1)
             {
                 if(buttonSelection == BUTTON_OPTION_COUNT - 1)
                 {
@@ -148,6 +158,7 @@ MenuEvent Menu::update()
                 }
                 else
                 {
+                    selectedAction = static_cast<MenuAction>(buttonSelection + 1);
                     return MenuEvent::ACTION_SELECTED;
                 }
             }
@@ -201,7 +212,7 @@ void Menu::displayButtonMenu()
         {
             break;
         }
-        
+
         oled.screenSettings(1, 0, 18 + (i * 14));;
         if(buttonSelection == optionIndex)
         { 
@@ -213,5 +224,37 @@ void Menu::displayButtonMenu()
         }            
         oled.print(options[optionIndex]);
     }
+    oled.displayScreen();
+}
+
+MenuAction Menu::getSelectedAction()
+{
+    return selectedAction;
+}
+
+bool Menu::isVoiceListening()
+{
+    return voiceListening;
+}
+
+void Menu::showRecordingStatus(bool recording)
+{
+    oled.clearScreen();
+    oled.screenSettings(1, 0, 6);
+    if(recording)
+    {
+        oled.print("RECORDING...");
+        oled.screenSettings(1, 0, 30);
+        oled.print("Release to stop");
+    }
+    else
+    {
+        oled.print("VOICE COMMAND");
+        oled.screenSettings(1, 0, 25);
+        oled.print("Hold CONFIRM");
+        oled.screenSettings(1, 0, 40);
+        oled.print("to speak");
+    }
+
     oled.displayScreen();
 }
