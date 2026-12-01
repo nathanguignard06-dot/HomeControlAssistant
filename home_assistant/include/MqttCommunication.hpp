@@ -55,6 +55,6 @@ class MqttCommunication
         /**
          * @brief Function allowing subscription of topics 
          */
-        void subscribeToTopics();
+        //void subscribeToTopics();
 };
 #endif

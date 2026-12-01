@@ -1,6 +1,6 @@
 #include "Init_system.hpp"
 
-Init_system::Init_system(Oled& screen, int baud) : oled(screen), SERIAL_BAUD_R8(baud) {}
+Init_system::Init_system(Oled& screen, int baud, int selectBtn, int confirmBtn) : oled(screen), SERIAL_BAUD_R8(baud), PIN_SELECT(selectBtn), PIN_CONFIRM(confirmBtn) {}
 
 void Init_system::begin()
 {
@@ -12,6 +12,8 @@ void Init_system::begin()
     }
 
     Serial.println("[OLED] Oled ready");
+    pinMode(PIN_SELECT, INPUT_PULLUP);
+    pinMode(PIN_CONFIRM, INPUT_PULLUP);
 }
 
 void Init_system::setupSerial(int baud)

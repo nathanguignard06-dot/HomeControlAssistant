@@ -8,7 +8,7 @@ class Init_system
 {
     public:
 
-        Init_system(Oled& screen, int baud);
+        Init_system(Oled& screen, int baud, int selectBtn, int confirmBtn);
 
         /**
          * @brief Start system
@@ -18,6 +18,8 @@ class Init_system
     private:
         
         const int SERIAL_BAUD_R8;
+        const int PIN_SELECT;
+        const int PIN_CONFIRM;
         Oled& oled;
 
         /**

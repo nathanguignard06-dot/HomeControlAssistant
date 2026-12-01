@@ -15,17 +15,17 @@ bool MqttCommunication::begin()
     }
 
     onMessage();
-    subscribeToTopics();
+    //subscribeToTopics();
 
     Serial.println("[MQTT] Connected successfully!");
 
     return true;
 }
 
-void MqttCommunication::subscribeToTopics()
+/*void MqttCommunication::subscribeToTopics()
 {
-    mqttClient.subscribe(MqttTopics::laserData);
-}
+    mqttClient.subscribe();
+}*/
 
 void MqttCommunication::onMessage()
 {
