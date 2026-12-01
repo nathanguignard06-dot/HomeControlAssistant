@@ -10,5 +10,6 @@
 #include "WiFiConnect.hpp"
 #include "driver/i2s_std.h"
 #include "Microphone.hpp"
+#include "secrets.h"
 
 #endif

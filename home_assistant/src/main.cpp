@@ -1,21 +1,16 @@
 #include "include_all.h"
 
-/*
-*   example code for using WiFiConnect class
-*/
-
 /*--- DEFINITIONS ---*/
-//not needed if not using Oled.hpp functionalities
 #define SCREEN_WIDTH 128
-#define SCREEN_HEIGHT 64    //this can change depending on oled type
+#define SCREEN_HEIGHT 64
+#define BUTTON_PIN 27
 
-//microphone configs
+// Microphone configs
 #define MIC_SCK 26
 #define MIC_WS  25
 #define MIC_SD  33
 
-/*---DECLARATIONS---*/
-//for Oled.hpp
+/*--- DECLARATIONS ---*/
 Adafruit_SSD1306 screen(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
 Oled oled(screen);
 
@@ -24,39 +19,46 @@ WiFiConnect wifi("ESP32_SETUP", oled);
 Microphone microphone(MIC_SCK, MIC_WS, MIC_SD, 16000);
 
 /*--- GLOBAL VARIABLES ---*/
-bool applicationStarted      = false;   //to start app
-bool microphoneReady         = false;   //microphone state
+bool applicationStarted = false;
+bool microphoneReady = false;
 
-//application initializer
+bool lastButtonReading = HIGH;
+bool buttonState = HIGH;
+
+unsigned long lastDebounceTime = 0;
+const unsigned long DEBOUNCE_DELAY = 30;
+
+// Application initializer
 void startApplication()
 {
-  Serial.println("[SYSTEM] Starting application...");
+    Serial.println("[SYSTEM] Starting application...");
 
-  //all initialisations go in here (example : pinMode(LED_BUILTIN, LOW))
-  microphoneReady = microphone.begin();
+    // Initialize microphone
+    microphoneReady = microphone.begin();
 
-  if(!microphoneReady)
-  {
-    Serial.println("[MIC] Initialization failed");
-  }
+    if(!microphoneReady)
+    {
+        Serial.println("[MIC] Initialization failed!");
+    }
 
-  applicationStarted = true;
+    applicationStarted = true;
 
-  Serial.println("[SYSTEM] Application started!");
+    Serial.println("[SYSTEM] Application started!");
 }
 
 void setup()
 {
-    //always start serial monitor, and other debug or visualising methods before wifi.begin()
     Serial.begin(115200);
     while(!Serial) {}
 
     Wire.begin(21, 22);
     Wire.setClock(100000);
-    
+
+    pinMode(BUTTON_PIN, INPUT_PULLUP);
+
     Serial.println("\nSerial communication started");
 
-    oled.begin();   //comment if not using Oled.hpp functionalities
+    oled.begin();
 
     delay(1000);
 
@@ -88,19 +90,8 @@ void loop()
             startApplication();
         }
     }
-    if(applicationStarted && microphoneReady)
+    if(applicationStarted)
     {
-        static int16_t pcmBuffer[Microphone::BUFFER_SIZE];
-
-        size_t samplesRead = 0;
-
-        if(microphone.readPCM16(pcmBuffer, Microphone::BUFFER_SIZE, samplesRead))
-        {
-            Serial.print("[MIC] Samples: ");
-            Serial.print(samplesRead);
-
-            Serial.print(" | Bytes: ");
-            Serial.println(samplesRead * sizeof(int16_t));
-        }
+        //main code in here
     }
 }
